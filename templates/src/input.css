@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 @layer components {
+  /* Tree Navigation Styles */
   .tree-item {
     @apply flex items-center px-3 py-2 cursor-pointer rounded-md text-sm text-text-secondary transition-colors mb-0.5;
   }
@@ -10,7 +11,9 @@
     @apply bg-active text-text-primary;
   }
   .tree-item.active {
-    @apply bg-[rgba(88,166,255,0.15)] text-accent border-l-[3px] border-accent;
+    background-color: var(--cs-color-accent-muted);
+    color: var(--cs-color-accent);
+    border-left: 3px solid var(--cs-color-accent);
   }
   .tree-item.folder {
     @apply font-semibold cursor-default hover:bg-transparent hover:text-text-secondary;
@@ -19,14 +22,38 @@
     @apply text-text-secondary;
   }
   .slide-item.active {
-    @apply bg-[rgba(88,166,255,0.15)] text-accent border-l-[3px] border-accent;
+    background-color: var(--cs-color-accent-muted);
+    color: var(--cs-color-accent);
+    border-left: 3px solid var(--cs-color-accent);
   }
+
+  /* Content Section Styles */
   .content-section {
-    @apply mb-8 animate-[fadeIn_0.5s_ease-out];
+    margin-bottom: var(--cs-spacing-section-gap, 2rem);
+    animation: cs-fade-up var(--cs-anim-duration-normal, 400ms) ease-out forwards;
+    animation-delay: calc(var(--cs-anim-stagger, 100ms) * var(--section-index, 0));
+    opacity: 0;
   }
+
+  /* Section Title with Decorative Line */
   .section-title {
-    @apply text-3xl text-accent mb-4 font-semibold flex items-center after:content-[''] after:flex-1 after:h-px after:bg-border after:ml-4 after:opacity-50;
+    font-size: var(--cs-font-size-section-title, 1.875rem);
+    color: var(--cs-color-accent);
+    margin-bottom: 1rem;
+    font-weight: var(--cs-font-weight-semibold, 600);
+    display: flex;
+    align-items: center;
   }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background-color: var(--cs-color-border);
+    margin-left: 1rem;
+    opacity: 0.5;
+  }
+
+  /* Tree Icons */
   .tree-icon {
     @apply mr-2.5 text-base;
   }
@@ -34,8 +61,79 @@
     @apply mr-2 text-[10px] opacity-70 rotate-90;
   }
 
+  /* Markdown Content Styles */
+  .markdown-content {
+    font-family: var(--cs-font-body);
+    line-height: var(--cs-line-height-relaxed);
+  }
+  
   .markdown-content code {
-    @apply bg-[#161b22] text-accent px-1.5 py-0.5 rounded text-[0.9em] font-mono border border-[#30363d];
+    background-color: var(--cs-color-code-header);
+    color: var(--cs-color-accent);
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--cs-radius-sm);
+    font-size: 0.9em;
+    font-family: var(--cs-font-mono);
+    border: 1px solid var(--cs-color-code-border);
+  }
+
+  /* Design System Utility Classes */
+  .cs-body-text {
+    font-size: var(--cs-font-size-body);
+    color: var(--cs-color-text-primary);
+    line-height: var(--cs-line-height-relaxed);
+  }
+
+  .cs-section-title {
+    font-size: var(--cs-font-size-section-title);
+    color: var(--cs-color-accent);
+    font-weight: var(--cs-font-weight-semibold);
+  }
+
+  .cs-code-block {
+    background-color: var(--cs-color-code-bg);
+    border: 1px solid var(--cs-color-code-border);
+    border-radius: var(--cs-radius-xl);
+    box-shadow: var(--cs-shadow-code);
+  }
+
+  .cs-code-header {
+    background-color: var(--cs-color-code-header);
+    border-bottom: 1px solid var(--cs-color-code-border);
+  }
+
+  .cs-code-text {
+    color: var(--cs-color-code-text);
+    font-size: var(--cs-font-size-code);
+    font-family: var(--cs-font-mono);
+  }
+
+  /* Layout-Specific Classes */
+  .cs-layout-linear {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cs-layout-split {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--cs-spacing-split-gap);
+  }
+
+  .cs-layout-centered {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70vh;
+  }
+
+  .cs-layout-hero {
+    padding: 2rem 0;
+  }
+
+  .cs-layout-grid {
+    display: grid;
+    gap: 2rem;
   }
 
   /* Icon Colors */
@@ -76,21 +174,53 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #424e61;
+    background: var(--cs-color-border, #424e61);
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #58a6ff;
+    background: var(--cs-color-accent, #58a6ff);
   }
 
   /* Progress Bar */
   #progressBar {
-    @apply fixed top-0 left-0 h-1 bg-accent z-[100] transition-all duration-300 ease-out;
+    @apply fixed top-0 left-0 h-1 z-[100] transition-all duration-300 ease-out;
+    background-color: var(--cs-color-accent);
     width: 0%;
-    box-shadow: 0 0 10px rgba(88, 166, 255, 0.5);
+    box-shadow: 0 0 10px var(--cs-color-accent-glow);
   }
 
-  /* Animations */
+  /* Animation Keyframes */
+  @keyframes cs-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes cs-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes cs-scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
   @keyframes fadeIn {
     0% {
       opacity: 0;
@@ -118,14 +248,84 @@
     opacity: 0;
   }
 
+  /* Slide Transition Animations */
+  .cs-exit-fade {
+    animation: cs-fade var(--cs-anim-duration-normal) ease-out reverse;
+  }
+
+  .cs-enter-fade {
+    animation: cs-fade var(--cs-anim-duration-normal) ease-out;
+  }
+
+  .cs-exit-slide {
+    animation: cs-slide-out var(--cs-anim-duration-normal) ease-out;
+  }
+
+  .cs-enter-slide {
+    animation: cs-slide-in var(--cs-anim-duration-normal) ease-out;
+  }
+
+  @keyframes cs-slide-out {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+  }
+
+  @keyframes cs-slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .cs-exit-zoom {
+    animation: cs-zoom-out var(--cs-anim-duration-normal) ease-out;
+  }
+
+  .cs-enter-zoom {
+    animation: cs-zoom-in var(--cs-anim-duration-normal) ease-out;
+  }
+
+  @keyframes cs-zoom-out {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+
+  @keyframes cs-zoom-in {
+    from {
+      opacity: 0;
+      transform: scale(1.1);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
   /* Typewriter Cursor */
   .typing-cursor::after {
     content: "▋";
     animation: blink 1s step-start infinite;
-    color: #58a6ff;
+    color: var(--cs-color-accent);
     margin-left: 2px;
     vertical-align: bottom;
   }
+  
   @keyframes blink {
     50% {
       opacity: 0;
@@ -135,5 +335,31 @@
 
 /* Global Background Enhancement */
 body {
-  @apply bg-[#0f1115];
+  background-color: var(--cs-color-bg);
+  background-image: var(--cs-bg-gradient, none);
+  font-family: var(--cs-font-body);
+  color: var(--cs-color-text-primary);
+}
+
+/* Background Decoration Patterns */
+.slide-bg-pattern-dots::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--cs-color-accent) 1px, transparent 1px);
+  background-size: 30px 30px;
+  opacity: 0.03;
+  pointer-events: none;
+}
+
+.slide-bg-pattern-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(var(--cs-color-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cs-color-border) 1px, transparent 1px);
+  background-size: 50px 50px;
+  opacity: 0.05;
+  pointer-events: none;
 }
