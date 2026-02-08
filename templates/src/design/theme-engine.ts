@@ -258,8 +258,8 @@ export function generateFontLinks(tokens: DesignTokens): string {
   
   // Extract font families (first font in the stack)
   const extractFontName = (fontStack: string): string | null => {
-    const match = fontStack.match(/^['"]?([^'",]+)['"]?/);
-    return match ? match[1].trim() : null;
+    const match = fontStack.match(/^(?:'([^']+)'|"([^"]+)"|([^,]+))/);
+    return match ? (match[1] || match[2] || match[3])?.trim() || null : null;
   };
   
   const headingFont = extractFontName(tokens.typography.fontFamily.heading);
