@@ -6,6 +6,8 @@ import xml from 'highlight.js/lib/languages/xml';
 import css from 'highlight.js/lib/languages/css';
 import confetti from 'canvas-confetti';
 import { ProjectStructure, ProjectNode, SlideContent } from '../../src/types';
+import { resolveTheme, applyToDOM } from './design/theme-engine';
+import { applyStaggerDelay } from './design/animations';
 
 hljs.registerLanguage('typescript', typescript);
 hljs.registerLanguage('json', json);
@@ -19,28 +21,8 @@ declare global {
   }
 }
 
-// Helper to separate Hex to RGB for Tailwind opacity support
-function hexToRgb(hex: string): string | null {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result
-    ? `${parseInt(result[1], 16)} ${parseInt(result[2], 16)} ${parseInt(result[3], 16)}`
-    : null;
-}
-
-function applyTheme(meta: any) {
-  const root = document.documentElement;
-  if (meta?.accentColor) {
-    root.style.setProperty('--accent-color', meta.accentColor);
-    const rgb = hexToRgb(meta.accentColor);
-    if (rgb) {
-      root.style.setProperty('--accent-rgb', rgb);
-    }
-  }
-  if (meta?.backgroundColor) {
-    root.style.setProperty('--bg-color', meta.backgroundColor);
-    root.style.setProperty('--sidebar-color', meta.backgroundColor);
-  }
-}
+// Store current theme for access throughout the app
+let currentTheme: any = null;
 
 // State
 const sidebar = document.getElementById('sidebar') as HTMLElement;
@@ -82,8 +64,10 @@ function parseURLHash(): number | null {
 function init() {
   const projectStructure = window.projectStructure;
   
-  // Apply Theme
-  applyTheme(projectStructure.__META__);
+  // Apply Theme using Design Engine
+  const meta = projectStructure.__META__;
+  currentTheme = resolveTheme(meta);
+  applyToDOM(currentTheme);
 
   const fileContainer = document.getElementById('fileTree');
   if (!fileContainer || !projectStructure) return;
@@ -418,7 +402,7 @@ function renderContent(path: string, content: SlideContent, type: string) {
       currentSectionHtml = `
         <div class="content-section flex flex-col ${alignClass}">
             ${sectionTitleHtml}
-            <div class="text-2xl leading-relaxed text-[#d0d7de] markdown-content">${parsedContent}</div>
+            <div class="cs-body-text markdown-content">${parsedContent}</div>
         </div>
       `;
     } else if (section.type === 'list') {
@@ -427,12 +411,12 @@ function renderContent(path: string, content: SlideContent, type: string) {
         .map((item: string, i: number) => {
           const parsedItem = marked.parseInline(item);
           if (isNumbered) {
-            return `<li class="py-3 pl-[60px] relative text-2xl text-[#d0d7de] markdown-content">
+            return `<li class="py-3 pl-[60px] relative cs-body-text markdown-content">
               <span class="absolute left-0 top-2 w-10 h-10 rounded-lg bg-accent/20 border border-accent/30 flex items-center justify-center text-accent font-bold text-lg">${i + 1}</span>
               ${parsedItem}
             </li>`;
           } else {
-            return `<li class="py-2 pl-[40px] relative text-2xl text-[#d0d7de] markdown-content before:content-['•'] before:absolute before:left-0 before:text-accent before:text-4xl before:leading-none before:top-1">${parsedItem}</li>`;
+            return `<li class="py-2 pl-[40px] relative cs-body-text markdown-content before:content-['•'] before:absolute before:left-0 before:text-accent before:text-4xl before:leading-none before:top-1">${parsedItem}</li>`;
           }
         })
         .join('');
@@ -440,9 +424,7 @@ function renderContent(path: string, content: SlideContent, type: string) {
       currentSectionHtml = `
         <div class="content-section flex flex-col ${alignClass}">
             ${sectionTitleHtml}
-            <ul class="list-none text-left"> <!-- Force lists to stay left-aligned text for readability, or remove text-left to align right? -->
-                 <!-- Actually, list bullets are absolute left. If we align text right, bullets overlap text. -->
-                 <!-- Keeping lists text-left is safer for now. -->
+            <ul class="list-none text-left">
                 ${listItems}
             </ul>
         </div>
@@ -455,17 +437,17 @@ function renderContent(path: string, content: SlideContent, type: string) {
       currentSectionHtml = `
         <div class="content-section flex flex-col ${alignClass}">
             ${sectionTitleHtml}
-            <div class="rounded-xl overflow-hidden border border-[#30363d] bg-[#0d1117] shadow-2xl relative group w-full text-left"> <!-- Code always LTR -->
-                <div class="h-9 bg-[#161b22] border-b border-[#30363d] flex items-center px-4 justify-between">
+            <div class="cs-code-block overflow-hidden relative group w-full text-left">
+                <div class="cs-code-header h-9 flex items-center px-4 justify-between">
                     <div class="flex gap-2">
-                        <div class="w-3 h-3 rounded-full bg-[#ff5f56] hover:bg-[#ff4e44] transition-colors"></div>
-                        <div class="w-3 h-3 rounded-full bg-[#ffbd2e] hover:bg-[#ffb02e] transition-colors"></div>
-                        <div class="w-3 h-3 rounded-full bg-[#27c93f] hover:bg-[#22b738] transition-colors"></div>
+                        <div class="w-3 h-3 rounded-full hover:opacity-80 transition-opacity" style="background-color: var(--cs-color-danger);"></div>
+                        <div class="w-3 h-3 rounded-full hover:opacity-80 transition-opacity" style="background-color: var(--cs-color-warning);"></div>
+                        <div class="w-3 h-3 rounded-full hover:opacity-80 transition-opacity" style="background-color: var(--cs-color-success);"></div>
                     </div>
                     <div class="text-xs text-text-secondary font-mono opacity-50 select-none">${section.language || 'typescript'}</div>
                 </div>
                 <div class="overflow-x-auto p-4 custom-scrollbar max-h-[600px]">
-                    <pre><code class="language-${section.language || 'typescript'} font-mono text-[14px] leading-relaxed text-[#e6edf3]" id="${codeId}"></code></pre>
+                    <pre><code class="language-${section.language || 'typescript'} cs-code-text font-mono leading-relaxed" id="${codeId}"></code></pre>
                 </div>
             </div>
         </div>
@@ -523,19 +505,36 @@ function renderContent(path: string, content: SlideContent, type: string) {
   }
   
   contentArea.innerHTML = sectionsHtml;
+  
   // Trigger animations after DOM insertion
   requestAnimationFrame(() => {
+    // Apply stagger delays to sections
+    const sections = contentArea.querySelectorAll('.content-section');
+    applyStaggerDelay(sections);
+    
+    // Trigger tilt animations for images
     const animatedImages = contentArea.querySelectorAll('[data-animate="tilt"]');
     animatedImages.forEach((img) => {
       img.classList.add('animate-tilt-in');
     });
   });
 
-  // Init Typewriters
+  // Init Typewriters (conditional based on theme)
+  const shouldUseTypewriter = currentTheme?.animations?.codeEffect === 'typewriter';
   codeBlocksToInit.forEach(({ id, code }) => {
     const codeEl = document.getElementById(id);
     if (codeEl && code) {
-      typeWriter(codeEl, code);
+      if (shouldUseTypewriter) {
+        typeWriter(codeEl, code);
+      } else {
+        // Just set the content with syntax highlighting
+        try {
+          const result = hljs.highlight(code, { language: 'typescript' });
+          codeEl.innerHTML = result.value;
+        } catch (e) {
+          codeEl.textContent = code;
+        }
+      }
     }
   });
 }

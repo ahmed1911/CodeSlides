@@ -19,7 +19,7 @@ async function build() {
             lib: ['dom', 'esnext'],
             allowSyntheticDefaultImports: true,
           },
-          include: ['templates/src/**/*'],
+          include: ['templates/src/**/*', 'templates/src/design/**/*'],
         }),
         terser({
           compress: {

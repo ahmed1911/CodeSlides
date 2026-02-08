@@ -7,13 +7,18 @@
     <title>/* INJECT_TITLE */</title>
     <!-- External Resources -->
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    /* INJECT_FONTS */
+    <link rel="stylesheet" href="/* INJECT_CODE_THEME_URL */">
+    <!-- Theme CSS Variables -->
+    <style>
+        /* INJECT_THEME_CSS */
+    </style>
     <!-- Injected Styles -->
     <style>
         /* INJECT_CSS */
     </style>
 </head>
-<body class="bg-bg text-text-primary overflow-hidden">
+<body class="bg-bg text-text-primary overflow-hidden" data-theme="/* INJECT_THEME_NAME */">
     <!-- Progress Bar -->
     <div id="progressBar" class="fixed top-0 left-0 h-1 bg-accent z-[100] transition-all duration-300"></div>
 

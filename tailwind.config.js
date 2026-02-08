@@ -9,13 +9,17 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        bg: 'var(--bg-color, #0f1115)',
-        sidebar: 'var(--sidebar-color, #0f1115)',
-        border: '#30363d',
-        active: '#21262d',
-        accent: 'rgb(var(--accent-rgb, 88 166 255) / <alpha-value>)',
-        'text-primary': '#c9d1d9',
-        'text-secondary': '#8b949e',
+        // Design system colors (CSS variable based)
+        bg: 'var(--cs-color-bg, var(--bg-color, #0f1115))',
+        sidebar: 'var(--cs-color-bg-alt, var(--sidebar-color, #0f1115))',
+        border: 'var(--cs-color-border, #30363d)',
+        active: 'var(--cs-color-surface, #21262d)',
+        accent: 'rgb(var(--cs-color-accent-rgb, var(--accent-rgb, 88 166 255)) / <alpha-value>)',
+        'text-primary': 'var(--cs-color-text-primary, #c9d1d9)',
+        'text-secondary': 'var(--cs-color-text-secondary, #8b949e)',
+        'text-muted': 'var(--cs-color-text-muted, #6e7681)',
+        
+        // Icon colors (static for now, could be themed later)
         'icon-folder': '#58a6ff',
         'icon-js': '#f1e05a',
         'icon-ts': '#3178c6',
